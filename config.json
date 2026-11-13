@@ -1,0 +1,14 @@
+{
+    "models": [
+
+        {
+            "name": "Qwen3-0.6B",
+            "priority": 0
+        },
+
+        {
+            "name": "Qwen3-4B",
+            "priority": 1
+        }
+    ]
+}
