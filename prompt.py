@@ -2,7 +2,7 @@ import sys
 from dataclasses import dataclass
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from model import Model
+from components import Model
 
 class TextFormat:
     AFFIXES = {
@@ -68,7 +68,7 @@ def convert_to_prompt(msg: str, focus: bool = False) -> Prompt:
 
 class PromptRequest:
     def __init__(self):
-        self.recent_model = Model()
+        self.recent_model: Model = None
 
         self.tokenizer: AutoTokenizer = None
         self.call_model: AutoModelForCausalLM = None

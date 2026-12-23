@@ -1,0 +1,11 @@
+{
+    "normal" : {
+        "tone" : 1.0,
+        "gender" : ["male", "female"]
+    },
+
+    "tsundere" : {
+        "tone" : 0.6,
+        "gender" : ["female"]
+    }
+}
