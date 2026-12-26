@@ -13,3 +13,6 @@ class Personality:
     name: str
     tone: float
     gender: list[str]
+    adapter_path: str | None
+    dataset_path: str | None
+    base_models: list[str]

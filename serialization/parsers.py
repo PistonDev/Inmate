@@ -49,7 +49,10 @@ class Parser:
                             personality = Personality(
                                 name = name,
                                 tone = details["tone"],
-                                gender = details["gender"]
+                                gender = details["gender"],
+                                adapter_path = details["adapter_path"],
+                                dataset_path = details["dataset_path"],
+                                base_models = details["base_models"]
                             )
                             personalities.append(personality)
                     except Exception as e:

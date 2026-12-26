@@ -1,8 +1,9 @@
 import sys
+from peft import PeftModel
 from dataclasses import dataclass
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from components import Model
+from components import Model, Personality
 
 class TextFormat:
     AFFIXES = {
@@ -69,6 +70,7 @@ def convert_to_prompt(msg: str, focus: bool = False) -> Prompt:
 class PromptRequest:
     def __init__(self):
         self.recent_model: Model = None
+        self.recent_personality: Personality = None
 
         self.tokenizer: AutoTokenizer = None
         self.call_model: AutoModelForCausalLM = None
@@ -80,15 +82,17 @@ class PromptRequest:
     def check_buffer(self) -> bool:
         return self.deliver_status
 
-    def deliver(self, prompt: Prompt, model : Model):
+    def deliver(self, prompt: Prompt, model: Model, personality: Personality):
         pt_idx = len(self.prompt_logs)
 
         if self.deliver_status:
             raise BufferError(TextFormat.BREAKERS["OVERFLOW"])
 
-        # ensure using latest picked model
-        if self.tokenizer is None or self.call_model is None or self.recent_model.name != model.name:
+        # ensure using latest picked model and personality
+        if self.recent_model is None or self.recent_personality is None or self.recent_model.name != model.name or self.recent_personality.name != personality.name:
+
             self.recent_model = model
+            self.recent_personality = personality
 
             self.tokenizer = AutoTokenizer.from_pretrained(self.recent_model.repo)
 
@@ -97,6 +101,12 @@ class PromptRequest:
                 dtype = "auto",
                 device_map = "auto"
             )
+
+            if self.recent_personality.adapter_path:
+                self.call_model = PeftModel.from_pretrained(
+                    self.call_model,
+                    self.recent_personality.adapter_path
+                )
 
         messages = [
             {"role" : "user", "content" : prompt.msg}
@@ -124,7 +134,6 @@ class PromptRequest:
         except ValueError:
             index = 0
 
-        thinking_content = self.tokenizer.decode(output_ids[:index], skip_special_tokens = True).strip("\n")
         content = self.tokenizer.decode(output_ids[index:], skip_special_tokens = True).strip("\n")
 
         self.prompt_logs[pt_idx] = [prompt, content]

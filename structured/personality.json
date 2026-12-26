@@ -1,11 +1,17 @@
 {
     "normal" : {
         "tone" : 1.0,
-        "gender" : ["male", "female"]
+        "gender" : ["male", "female"],
+        "adapter_path" : null,
+        "dataset_path" : null,
+        "base_models" : []
     },
 
     "tsundere" : {
         "tone" : 0.6,
-        "gender" : ["female"]
+        "gender" : ["female"],
+        "adapter_path" : null,
+        "dataset_path" : null,
+        "base_models" : ["normal-1"]
     }
 }

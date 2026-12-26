@@ -2,7 +2,7 @@ import os, sys
 
 import model
 from serialization.parsers import Parser
-from prompt import convert_to_prompt, PromptRequest, Phrase, TextFormat, display
+from prompt import convert_to_prompt, PromptRequest, Phrase, display
 
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
@@ -15,14 +15,9 @@ class Assistant:
 
     def decides(self):
 
-        # pick model
-        models = Parser.JSON.parse_model_config("config.json")
-
-        if models:
-            self.best_model = model.FilterModel(models).get_preferred_model()
-
         # pick personality
         personalities = Parser.JSON.parse_personalities("personality.json")
+        personality_names = [personality.name for personality in personalities]
 
         if personalities:
             input_personality: str = None
@@ -32,14 +27,32 @@ class Assistant:
             except IndexError:
                 input_personality = "normal"
 
-            if input_personality in [personality.name for personality in personalities]:
+            if input_personality in personality_names:
                 self.picked_personality = next((personality for personality in personalities if personality.name == input_personality), None)
 
-        display(f"best model : {self.best_model.name} picked.", 1, 1)
+        # pick model
+        models = Parser.JSON.parse_model_config("config.json")
+        model_names = [model.name for model in models]
+    
+        if self.picked_personality and models:
+
+            req_models = []
+
+            for model_name in self.picked_personality.base_models:
+                if model_name in model_names:
+                    req_models.append(next((model for model in models if model.name == model_name), None))
+
+            if req_models:
+                self.best_model = model.FilterModel(req_models).get_preferred_model()
+            else:
+                display(f"Oops! no model is available for current personality at the present.", 2, 2)
+                sys.exit()
+
+        display(f"best model : {self.best_model.repo} picked.", 1, 1)
         display(f"personality : {self.picked_personality.name} picked", 0, 1)
 
     def works(self):
-        if self.best_model:
+        if self.best_model and self.picked_personality:
             keep_itr = True
 
             while keep_itr:
@@ -48,9 +61,9 @@ class Assistant:
                 input_msg = input(Phrase.User.init)
 
                 if input_msg in ['q', 'quit', 'exit', '', ' ']:
-                    continue
+                    break
 
-                self.request.deliver(prompt = convert_to_prompt(input_msg), model = self.best_model)
+                self.request.deliver(prompt = convert_to_prompt(input_msg), model = self.best_model, personality = self.picked_personality)
 
                 if self.request.check_buffer():
                     keep_itr = True
@@ -60,7 +73,7 @@ class Assistant:
             display(Phrase.Model.exit(), 1, 1)
 
         else:
-            raise SystemError(TextFormat.__sentence__(Phrase.Model.fail(), TextFormat.BREAKERS["FAIL"]), 1, 1)
+            raise SystemError(Phrase.Model.fail(), 1, 1)
 
 if __name__ == '__main__':
     assistant = Assistant()
