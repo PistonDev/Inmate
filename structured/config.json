@@ -2,13 +2,13 @@
     "models": [
 
         {
-            "name": "normal-1",
+            "name": "basic",
             "repo": "Qwen/Qwen3-0.6B",
             "priority": 0
         },
 
         {
-            "name": "normal-2",
+            "name": "advanced",
             "repo": "Qwen/Qwen3-4B",
             "priority": 1
         }

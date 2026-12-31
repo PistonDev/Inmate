@@ -14,5 +14,4 @@ class Personality:
     tone: float
     gender: list[str]
     adapter_path: str | None
-    dataset_path: str | None
-    base_models: list[str]
+    base_and_dataset: dict[str, str] | None

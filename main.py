@@ -2,7 +2,7 @@ import os, sys
 
 import model
 from serialization.parsers import Parser
-from prompt import convert_to_prompt, PromptRequest, Phrase, display
+from prompt import convert_to_prompt, PromptRequest, Phrase, TextFormat
 
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
@@ -38,18 +38,18 @@ class Assistant:
 
             req_models = []
 
-            for model_name in self.picked_personality.base_models:
+            for model_name in self.picked_personality.base_and_dataset.keys():
                 if model_name in model_names:
                     req_models.append(next((model for model in models if model.name == model_name), None))
 
             if req_models:
                 self.best_model = model.FilterModel(req_models).get_preferred_model()
-            else:
-                display(f"Oops! no model is available for current personality at the present.", 2, 2)
-                sys.exit()
+        
+        if not self.best_model:
+            TextFormat.display(f"Oops! no model was found.", 2, 2)
 
-        display(f"best model : {self.best_model.repo} picked.", 1, 1)
-        display(f"personality : {self.picked_personality.name} picked", 0, 1)
+        TextFormat.decorate_and_display(f"best model : {self.best_model.repo} picked.", 1, 1, symbol = "@")
+        TextFormat.decorate_and_display(f"personality : {self.picked_personality.name} picked.", 1, 1, symbol = "%")
 
     def works(self):
         if self.best_model and self.picked_personality:
@@ -68,9 +68,9 @@ class Assistant:
                 if self.request.check_buffer():
                     keep_itr = True
 
-                    display(Phrase.Model.input(self.request.receive()), 0, 2)
+                    TextFormat.display(Phrase.Model.input(self.request.receive()), 0, 2)
 
-            display(Phrase.Model.exit(), 1, 1)
+            TextFormat.display(Phrase.Model.exit(), 1, 1)
 
         else:
             raise SystemError(Phrase.Model.fail(), 1, 1)
